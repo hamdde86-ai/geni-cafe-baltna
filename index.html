@@ -10,13 +10,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet" />
   <script>
-    // =========================================================================
-    // ONLY EDIT THESE 2 LINES (from Supabase Dashboard → Project Settings → API)
-    // Both values are PUBLIC anon keys designed to live in the browser safely.
-    // All security is enforced on the server by Supabase RLS + Auth!
-    // =========================================================================
     const SUPABASE_URL = 'https://hkemkgrcoeyvbhidelze.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
+    const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
   </script>
   <script>
     tailwind.config = {
@@ -100,13 +95,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
   </section>
   <div class="tilet-border w-full"></div>
 
-  <!-- Setup Warning Banner (if Supabase URL not filled yet) -->
-  <div id="configBanner" class="hidden max-w-6xl w-full mx-auto px-4 pt-4">
-    <div class="bg-amberbrand-soft border border-amberbrand/50 rounded-xl p-3 text-xs text-espresso font-semibold">
-      Please add your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> at the top of <code>index.html</code> to connect your live database.
-    </div>
-  </div>
-
   <!-- Main Storefront -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-28">
     <div class="grid grid-cols-2 gap-2 bg-cream-warm p-1.5 rounded-2xl border border-espresso/10 mb-4">
@@ -179,41 +167,56 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
     </div>
   </div>
 
-  <!-- Auth Modal (Supabase Auth — NO default PIN!) -->
+  <!-- Auth Modal (Login / Owner Setup / Invited Staff Activation / Forgot Password) -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
-      <div class="flex justify-between items-center"><h3 class="font-extrabold text-espresso" id="authTitle">Staff Sign In</h3><button type="button" id="closeAuthBtn"><i data-lucide="x" class="w-4 h-4"></i></button></div>
-      <p class="text-xs text-espresso/70" id="authSubtitle">Sign in with your Supabase account.</p>
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-espresso" id="authTitle">Staff Sign In</h3>
+        <button type="button" id="closeAuthBtn"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-espresso/70" id="authSubtitle">Sign in with your email and password.</p>
       <form id="authForm" class="space-y-2.5">
         <input id="authName" placeholder="Full Name" class="hidden w-full px-3 py-2 text-sm rounded-xl border" />
         <input id="authEmail" type="email" placeholder="Email" class="w-full px-3 py-2 text-sm rounded-xl border" required />
-        <input id="authPassword" type="password" placeholder="Password (min 8 chars)" class="w-full px-3 py-2 text-sm rounded-xl border" required />
+        <input id="authPassword" type="password" placeholder="Password (min 8 chars)" class="w-full px-3 py-2 text-sm rounded-xl border" />
         <p id="authError" class="hidden text-xs font-semibold text-red-600"></p>
+        <p id="authMsg" class="hidden text-xs font-semibold text-baltna"></p>
         <button id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-espresso text-white font-bold text-sm">Sign In</button>
       </form>
-      <button type="button" id="toggleAuthModeBtn" class="w-full text-xs text-baltna font-bold">First time? Create Owner Account</button>
+      <div class="flex flex-col gap-1.5 pt-1 text-xs text-center">
+        <button type="button" id="forgotPassBtn" class="text-amberbrand font-bold hover:underline">Forgot Password? (Reset via Email)</button>
+        <button type="button" id="toggleInviteModeBtn" class="text-baltna font-bold hover:underline">Invited Owner / Staff? Activate Account</button>
+        <button type="button" id="toggleSetupModeBtn" class="hidden text-espresso font-bold hover:underline">First time? Create Super Admin Account</button>
+      </div>
     </div>
   </div>
 
   <!-- Admin Modal -->
   <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2 sm:p-4">
     <div class="bg-cream rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 bg-espresso text-white flex justify-between items-center">
-        <div><h2 class="font-extrabold text-sm">Geni Cafe Admin</h2><p id="adminRoleLabel" class="text-[11px] text-white/75"></p></div>
-        <div class="flex gap-2">
+      <div class="px-4 py-3 bg-espresso text-white flex justify-between items-center gap-2">
+        <div class="truncate">
+          <h2 class="font-extrabold text-sm">Geni Cafe Admin</h2>
+          <p id="adminRoleLabel" class="text-[11px] text-white/75 truncate"></p>
+        </div>
+        <div class="flex gap-2 shrink-0">
           <button id="logoutBtn" class="px-2.5 py-1 rounded bg-white/15 text-xs font-bold">Logout</button>
           <button id="closeAdminBtn"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
       </div>
       <div class="px-4 pt-2 bg-white border-b flex gap-3 overflow-x-auto no-scrollbar">
         <button data-atab="orders" class="atab-btn py-2 text-xs font-bold border-b-2 whitespace-nowrap">Orders</button>
-        <button data-atab="products" class="atab-btn py-2 text-xs font-bold border-b-2 whitespace-nowrap">Products &amp; Stock</button>
-        <button data-atab="settings" class="atab-btn py-2 text-xs font-bold border-b-2 whitespace-nowrap">Settings &amp; Socials</button>
+        <button data-atab="products" class="atab-btn py-2 text-xs font-bold border-b-2 whitespace-nowrap" data-roles="super_admin,owner,manager">Products &amp; Stock</button>
+        <button data-atab="settings" class="atab-btn py-2 text-xs font-bold border-b-2 whitespace-nowrap" data-roles="super_admin,owner">Settings &amp; Socials</button>
+        <button data-atab="team" class="atab-btn py-2 text-xs font-bold border-b-2 whitespace-nowrap" data-roles="super_admin,owner">Staff &amp; Team</button>
+        <button data-atab="account" class="atab-btn py-2 text-xs font-bold border-b-2 whitespace-nowrap">Reset Password</button>
       </div>
       <div class="flex-1 overflow-y-auto p-4 space-y-3">
         <div id="atabOrders" class="space-y-2"></div>
         <div id="atabProducts" class="hidden space-y-2"></div>
         <div id="atabSettings" class="hidden space-y-2"></div>
+        <div id="atabTeam" class="hidden space-y-3"></div>
+        <div id="atabAccount" class="hidden space-y-3"></div>
       </div>
     </div>
   </div>
@@ -222,28 +225,28 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
 
   <script>
     (function () {
-      const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_PROJECT_ID');
-      const sb = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-      if (!sb) document.getElementById('configBanner').classList.remove('hidden');
-
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const UI = {
         en: { tabFood: 'Food & Drinks', tabRetail: 'Clothing & Baltna', all: 'All', askPrice: 'Ask for Price', add: 'Add', outOfStock: 'Out of Stock', subs: { meals: 'Main Dishes', breakfast: 'Breakfast & Snacks', drinks: 'Coffee & Drinks', clothing: 'Habesha Clothing', shawls: 'Netela & Shawls', baltna: 'Spices & Coffee' } },
         am: { tabFood: 'ምግብ እና መጠጥ', tabRetail: 'ልብስ እና ባልትና', all: 'ሁሉም', askPrice: 'ዋጋ ይጠይቁ', add: 'ጨምር', outOfStock: 'አልቋል', subs: { meals: 'ዋና ምግቦች', breakfast: 'ቁርስ እና መክሰስ', drinks: 'ቡና እና መጠጥ', clothing: 'የሀበሻ ልብሶች', shawls: 'ነጠላ እና ሻል', baltna: 'ቅመማ ቅመም እና ቡና' } },
         sw: { tabFood: 'Chakula na Vinywaji', tabRetail: 'Mavazi na Baltna', all: 'Vyote', askPrice: 'Uliza Bei', add: 'Ongeza', outOfStock: 'Imeisha', subs: { meals: 'Vyakula Vikuu', breakfast: 'Staftahi na Vitafunio', drinks: 'Kahawa na Vinywaji', clothing: 'Mavazi ya Habesha', shawls: 'Netela na Shali', baltna: 'Viungo na Kahawa' } },
       };
 
-      const state = { lang: 'en', activeTab: 'food', activeSub: 'all', search: '', orderType: 'delivery', settings: { brandPrimary: 'Geni Cafe', brandSecondary: 'Baltna', location: 'Nairobi, Kenya', currency: 'KSh', showPrices: false }, products: [], cart: {}, role: null, authMode: 'login', idemKey: null };
+      const state = {
+        lang: 'en', activeTab: 'food', activeSub: 'all', search: '', orderType: 'delivery',
+        settings: { brandPrimary: 'Geni Cafe', brandSecondary: 'Baltna', location: 'Nairobi, Kenya', currency: 'KSh', showPrices: false },
+        products: [], cart: {}, role: null, userEmail: '', authMode: 'login', idemKey: null,
+      };
       const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const safeUrl = u => { const s = String(u || '').trim(); return (s.startsWith('https://') || s.startsWith('http://')) ? s : ''; };
       const t = k => UI[state.lang][k] || UI.en[k] || k;
       const fmt = n => `${state.settings.currency || 'KSh'} ${Number(n || 0).toLocaleString('en-KE')}`;
       const pName = p => (p.name && (p.name[state.lang] || p.name.en)) || p.name_en || '';
       const pDesc = p => (p.desc && (p.desc[state.lang] || p.desc.en)) || p.desc_en || '';
-      const toast = m => { const el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2600); };
+      const toast = m => { const el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2800); };
       const icons = () => window.lucide && window.lucide.createIcons();
 
       async function loadStore() {
-        if (!sb) return renderStore();
         const { data, error } = await sb.rpc('get_public_store');
         if (error) { toast(error.message); return; }
         state.settings = data?.settings || state.settings;
@@ -303,12 +306,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
         document.getElementById('floatingCartTotal').textContent = sub > 0 ? fmt(sub) : `${totalQty} items`;
         document.getElementById('cartTotalValue').textContent = sub > 0 ? fmt(sub) : 'Price on Request';
         document.getElementById('floatingCartBar').classList.toggle('hidden', totalQty === 0);
-        document.getElementById('submitOrderBtn').disabled = totalQty === 0 || !sb;
+        document.getElementById('submitOrderBtn').disabled = totalQty === 0;
         document.querySelectorAll('.otype-btn').forEach(b => b.className = 'otype-btn py-2 rounded-xl text-xs font-bold border ' + (b.dataset.otype === state.orderType ? 'bg-espresso text-white border-espresso' : 'bg-cream'));
         document.getElementById('addressWrap').classList.toggle('hidden', state.orderType !== 'delivery');
         document.getElementById('cartItemsContainer').innerHTML = entries.map(({ p, qty }) => `<div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border"><div class="flex-1 text-xs font-bold truncate">${esc(pName(p))}</div><button data-cdec="${esc(p.id)}" class="w-6 h-6 rounded bg-cream-warm font-bold">−</button><span class="text-xs font-bold w-5 text-center">${qty}</span><button data-cinc="${esc(p.id)}" class="w-6 h-6 rounded bg-espresso text-white font-bold">+</button></div>`).join('') || '<p class="text-xs text-center text-espresso/60 py-6">Cart is empty.</p>';
       }
 
+      // Events
       document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; renderStore(); }));
       document.getElementById('tabFoodBtn').addEventListener('click', () => { state.activeTab = 'food'; state.activeSub = 'all'; renderStore(); });
       document.getElementById('tabRetailBtn').addEventListener('click', () => { state.activeTab = 'retail'; state.activeSub = 'all'; renderStore(); });
@@ -339,9 +343,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
           document.getElementById('gpsStatus').textContent = 'Location pinned!';
         }, () => { document.getElementById('gpsStatus').textContent = 'Paste Maps link manually.'; });
       });
-
       document.getElementById('submitOrderBtn').addEventListener('click', async () => {
-        if (!sb) return;
         const items = Object.entries(state.cart).filter(([, q]) => q > 0).map(([productId, qty]) => ({ productId, qty }));
         if (!items.length) return;
         if (!state.idemKey) state.idemKey = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
@@ -374,57 +376,109 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
       document.getElementById('openTrackBtn').addEventListener('click', () => document.getElementById('trackModal').classList.remove('hidden'));
       document.getElementById('closeTrackBtn').addEventListener('click', () => document.getElementById('trackModal').classList.add('hidden'));
       document.getElementById('trackForm').addEventListener('submit', async e => {
-        e.preventDefault(); if (!sb) return;
+        e.preventDefault();
         const { data } = await sb.rpc('track_order', { p_ref: document.getElementById('trackInput').value.trim() });
         document.getElementById('trackResult').innerHTML = data
           ? `<div class="p-3 rounded-xl bg-cream border"><strong>#${esc(data.order_ref)}</strong> — <span class="uppercase text-baltna font-bold">${esc(data.status)}</span></div>`
           : `<p class="text-red-600 font-semibold">Order not found.</p>`;
       });
 
-      // Auth & Admin
+      // Auth Modal (Login / Owner Setup / Invited Staff / Forgot Password)
       function syncAuthUI() {
-        const isUp = state.authMode === 'setup';
-        document.getElementById('authTitle').textContent = isUp ? 'Create Owner Account' : 'Staff Sign In';
-        document.getElementById('authName').classList.toggle('hidden', !isUp);
-        document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Account' : 'Sign In';
-        document.getElementById('toggleAuthModeBtn').textContent = isUp ? 'Already have an account? Sign In' : 'First time? Create Owner Account';
+        const m = state.authMode;
+        document.getElementById('authError').classList.add('hidden');
+        document.getElementById('authMsg').classList.add('hidden');
+        const titles = { login: 'Staff Sign In', setup: 'Create Super Admin Account', invite: 'Activate Invited Account', reset: 'Reset Password' };
+        const subs = {
+          login: 'Sign in with your email and password.',
+          setup: 'Create the first Super Admin (Developer) account. Setup locks automatically afterwards.',
+          invite: 'Enter your invited email (Owner, Manager, or Staff) and choose your password.',
+          reset: 'Enter your email and we will send you a password reset link.',
+        };
+        const btns = { login: 'Sign In', setup: 'Create Super Admin', invite: 'Activate Account', reset: 'Send Reset Link' };
+        document.getElementById('authTitle').textContent = titles[m];
+        document.getElementById('authSubtitle').textContent = subs[m];
+        document.getElementById('authSubmitBtn').textContent = btns[m];
+        document.getElementById('authName').classList.toggle('hidden', !(m === 'setup' || m === 'invite'));
+        document.getElementById('authPassword').classList.toggle('hidden', m === 'reset');
+        document.getElementById('authPassword').required = m !== 'reset';
       }
-      document.getElementById('toggleAuthModeBtn').addEventListener('click', () => { state.authMode = state.authMode === 'login' ? 'setup' : 'login'; syncAuthUI(); });
+
+      document.getElementById('forgotPassBtn').addEventListener('click', () => { state.authMode = 'reset'; syncAuthUI(); });
+      document.getElementById('toggleInviteModeBtn').addEventListener('click', () => { state.authMode = state.authMode === 'invite' ? 'login' : 'invite'; syncAuthUI(); });
+      document.getElementById('toggleSetupModeBtn').addEventListener('click', () => { state.authMode = state.authMode === 'setup' ? 'login' : 'setup'; syncAuthUI(); });
+
       document.getElementById('openAdminBtn').addEventListener('click', async () => {
-        if (!sb) { toast('Connect Supabase first.'); return; }
         const { data: { session } } = await sb.auth.getSession();
-        if (session) { const { data: role } = await sb.rpc('my_role'); if (role) { state.role = role; openAdmin(); return; } }
+        if (session) {
+          const { data: role } = await sb.rpc('my_role');
+          if (role) { state.role = role; state.userEmail = session.user.email || ''; openAdmin(); return; }
+        }
         const { data: needSetup } = await sb.rpc('setup_required');
+        document.getElementById('toggleSetupModeBtn').classList.toggle('hidden', !needSetup);
         state.authMode = needSetup ? 'setup' : 'login';
         syncAuthUI();
         document.getElementById('authModal').classList.remove('hidden');
       });
       document.getElementById('closeAuthBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('hidden'));
+
       document.getElementById('authForm').addEventListener('submit', async e => {
-        e.preventDefault(); const errEl = document.getElementById('authError'); errEl.classList.add('hidden');
-        const email = document.getElementById('authEmail').value.trim(), password = document.getElementById('authPassword').value;
+        e.preventDefault();
+        const errEl = document.getElementById('authError'), msgEl = document.getElementById('authMsg');
+        errEl.classList.add('hidden'); msgEl.classList.add('hidden');
+        const email = document.getElementById('authEmail').value.trim().toLowerCase();
+        const password = document.getElementById('authPassword').value;
+        const fullName = document.getElementById('authName').value.trim();
         try {
+          if (state.authMode === 'reset') {
+            const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+            if (error) throw error;
+            msgEl.textContent = 'Reset link sent! Check your email inbox.';
+            msgEl.classList.remove('hidden');
+            return;
+          }
           if (state.authMode === 'setup') {
             const { error: se } = await sb.auth.signUp({ email, password }); if (se) throw se;
-            const { error: ce } = await sb.rpc('claim_first_owner', { p_full_name: document.getElementById('authName').value.trim() }); if (ce) throw ce;
-            state.role = 'owner';
+            const { data: sRes, error: ce } = await sb.rpc('claim_first_owner', { p_full_name: fullName || 'Developer' }); if (ce) throw ce;
+            state.role = sRes?.role || 'super_admin'; state.userEmail = email;
+          } else if (state.authMode === 'invite') {
+            const { error: se } = await sb.auth.signUp({ email, password }); if (se) throw se;
+            const { data: res, error: ie } = await sb.rpc('claim_invited_role', { p_full_name: fullName || 'Staff Member' }); if (ie) throw ie;
+            state.role = res?.role || 'staff'; state.userEmail = email;
           } else {
             const { error: le } = await sb.auth.signInWithPassword({ email, password }); if (le) throw le;
-            const { data: role } = await sb.rpc('my_role'); if (!role) throw new Error('Account has no staff role assigned.');
-            state.role = role;
+            const { data: role } = await sb.rpc('my_role');
+            if (!role) {
+              // Auto-claim if invited and signed in after email confirmation
+              const { data: res, error: ie } = await sb.rpc('claim_invited_role', { p_full_name: email.split('@')[0] });
+              if (ie) throw new Error('Account has no staff role assigned yet.');
+              state.role = res?.role;
+            } else { state.role = role; }
+            state.userEmail = email;
           }
           document.getElementById('authModal').classList.add('hidden');
           openAdmin();
         } catch (err) { errEl.textContent = err.message; errEl.classList.remove('hidden'); }
       });
-      document.getElementById('logoutBtn').addEventListener('click', async () => { await sb?.auth.signOut(); state.role = null; document.getElementById('adminModal').classList.add('hidden'); });
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); state.role = null; document.getElementById('adminModal').classList.add('hidden'); });
       document.getElementById('closeAdminBtn').addEventListener('click', () => document.getElementById('adminModal').classList.add('hidden'));
 
-      function openAdmin() { document.getElementById('adminRoleLabel').textContent = `Role: ${state.role.toUpperCase()}`; document.getElementById('adminModal').classList.remove('hidden'); switchAdminTab('orders'); }
+      function openAdmin() {
+        const rLabel = state.role === 'super_admin' ? 'SUPER ADMIN' : state.role.toUpperCase();
+        document.getElementById('adminRoleLabel').textContent = `${state.userEmail} • ${rLabel}`;
+        document.querySelectorAll('.atab-btn').forEach(b => {
+          const roles = b.dataset.roles ? b.dataset.roles.split(',') : ['super_admin', 'owner', 'manager', 'staff'];
+          b.classList.toggle('hidden', !roles.includes(state.role));
+        });
+        document.getElementById('adminModal').classList.remove('hidden');
+        switchAdminTab('orders');
+      }
       document.querySelectorAll('.atab-btn').forEach(b => b.addEventListener('click', () => switchAdminTab(b.dataset.atab)));
 
       async function switchAdminTab(tab) {
-        ['orders', 'products', 'settings'].forEach(k => document.getElementById('atab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab));
+        ['orders', 'products', 'settings', 'team', 'account'].forEach(k => document.getElementById('atab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab));
+
         if (tab === 'orders') {
           const { data: orders } = await sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }).limit(100);
           document.getElementById('atabOrders').innerHTML = (orders || []).map(o => `<div class="bg-white p-3 rounded-xl border text-xs space-y-1">
@@ -432,30 +486,129 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
             <p class="text-espresso/70">${(o.order_items || []).map(i => `${i.qty}× ${esc(i.product_name)}`).join(', ')}</p>
             <select data-ost="${o.id}" class="px-2 py-1 border rounded text-xs">${['pending','confirmed','preparing','ready','completed','cancelled'].map(st => `<option ${o.status===st?'selected':''}>${st}</option>`).join('')}</select>
           </div>`).join('') || '<p class="text-xs text-center py-6">No orders yet.</p>';
-          document.querySelectorAll('[data-ost]').forEach(sel => sel.addEventListener('change', async () => { await sb.from('orders').update({ status: sel.value }).eq('id', sel.dataset.ost); toast('Updated!'); }));
+          document.querySelectorAll('[data-ost]').forEach(sel => sel.addEventListener('change', async () => { const { error } = await sb.from('orders').update({ status: sel.value }).eq('id', sel.dataset.ost); toast(error ? error.message : 'Updated!'); }));
         }
+
         if (tab === 'products') {
-          const { data: prods } = await sb.from('products').select('*').order('updated_at', { ascending: false });
+          const { data: prods, error: pe } = await sb.from('products').select('*').order('tab', { ascending: true }).order('updated_at', { ascending: false });
+          if (pe) { toast(pe.message); return; }
           document.getElementById('atabProducts').innerHTML = `
             <form id="apForm" class="bg-white p-3 rounded-xl border grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <select id="apTab" class="px-2 py-1.5 border rounded"><option value="food">Food & Drinks</option><option value="retail">Clothing & Baltna</option></select>
-              <input id="apSub" placeholder="Category (meals/drinks/clothing...)" class="px-2 py-1.5 border rounded" required />
+              <input id="apSub" placeholder="Category (meals/breakfast/drinks/clothing/shawls/baltna)" class="px-2 py-1.5 border rounded" required />
               <input id="apName" placeholder="Product Name (EN)" class="px-2 py-1.5 border rounded" required />
-              <input id="apPrice" type="number" placeholder="Price (blank = hidden)" class="px-2 py-1.5 border rounded" />
-              <input id="apStock" type="number" placeholder="Stock qty (opt)" class="px-2 py-1.5 border rounded" />
+              <input id="apPrice" type="number" step="any" placeholder="Price (blank = hidden)" class="px-2 py-1.5 border rounded" />
+              <input id="apStock" type="number" placeholder="Stock qty (optional)" class="px-2 py-1.5 border rounded" />
               <input id="apFile" type="file" accept="image/*" class="text-[11px]" />
               <button class="sm:col-span-2 py-2 rounded-xl bg-baltna text-white font-bold">+ Add Product</button>
             </form>
-            ${(prods || []).map(p => `<div class="bg-white p-3 rounded-xl border flex justify-between items-center text-xs"><div><strong>${esc(p.name_en)}</strong> — ${p.price !== null ? esc(fmt(p.price)) : 'Hidden'}</div><button data-pdel="${esc(p.id)}" class="px-2 py-1 rounded bg-red-50 text-red-700 font-bold">Delete</button></div>`).join('')}`;
+            <p class="text-[11px] text-espresso/65 px-1">Tap <strong>Photo</strong> on any product below to upload directly from your phone gallery, or paste a public HTTPS link.</p>
+            <div class="space-y-2">
+              ${(prods || []).map(p => {
+                const img = safeUrl(p.image_url);
+                return `<div class="bg-white p-3 rounded-xl border text-xs space-y-2">
+                  <div class="flex items-center gap-3">
+                    <div class="w-14 h-14 rounded-xl bg-cream-warm overflow-hidden shrink-0 flex items-center justify-center border border-espresso/10">
+                      ${img ? `<img src="${esc(img)}" class="w-full h-full object-cover" />` : `<i data-lucide="image" class="w-5 h-5 text-espresso/30"></i>`}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="font-bold text-espresso truncate">${esc(p.name_en)}</div>
+                      <div class="text-[11px] text-espresso/60">${esc(p.tab)} / ${esc(p.category_slug)} • ${p.available ? 'Available' : 'Out of Stock'}</div>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <label class="px-2.5 py-1 rounded-lg bg-amberbrand text-espresso-dark font-bold cursor-pointer">
+                          📷 Photo<input type="file" accept="image/*" data-pup="${esc(p.id)}" class="hidden" />
+                        </label>
+                        <button type="button" data-purl="${esc(p.id)}" class="px-2.5 py-1 rounded-lg bg-cream-warm text-espresso font-bold border">Link</button>
+                        <button type="button" data-ptog="${esc(p.id)}" data-pavail="${p.available ? '1' : '0'}" class="px-2.5 py-1 rounded-lg ${p.available ? 'bg-baltna-soft text-baltna' : 'bg-gray-100 text-gray-600'} font-bold">${p.available ? 'In Stock' : 'Hidden'}</button>
+                        <button type="button" data-pdel="${esc(p.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-bold">Delete</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="hidden items-center gap-1.5 pt-1 border-t border-espresso/5" data-purl-wrap="${esc(p.id)}">
+                    <input type="url" data-purl-in="${esc(p.id)}" value="${esc(img)}" placeholder="https://... public image URL" class="flex-1 px-2.5 py-1 border rounded-lg text-xs" />
+                    <button type="button" data-psave-url="${esc(p.id)}" class="px-3 py-1 rounded-lg bg-baltna text-white font-bold">Save</button>
+                  </div>
+                  <div class="flex items-center gap-1.5 pt-1 border-t border-espresso/5">
+                    <input type="number" step="any" data-pprice-in="${esc(p.id)}" value="${p.price !== null ? esc(p.price) : ''}" placeholder="Price (blank = hidden)" class="flex-1 px-2.5 py-1 border rounded-lg text-xs" />
+                    <button type="button" data-psave-price="${esc(p.id)}" class="px-3 py-1 rounded-lg bg-espresso text-white font-bold">Save Price</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>`;
+          icons();
+
           document.getElementById('apForm').addEventListener('submit', async e => {
-            e.preventDefault(); let imgUrl = ''; const file = document.getElementById('apFile').files[0];
-            if (file) { const key = `p_${Date.now()}_${file.name.replace(/[^\w.-]/g, '')}`; const { error: ue } = await sb.storage.from('product-images').upload(key, file, { upsert: true }); if (!ue) imgUrl = sb.storage.from('product-images').getPublicUrl(key).data.publicUrl; }
+            e.preventDefault();
+            let imgUrl = '';
+            const file = document.getElementById('apFile').files[0];
+            if (file) {
+              const key = `p_${Date.now()}_${file.name.replace(/[^\w.-]/g, '')}`;
+              const { error: ue } = await sb.storage.from('product-images').upload(key, file, { upsert: true });
+              if (ue) { toast('Upload failed: ' + ue.message); return; }
+              imgUrl = sb.storage.from('product-images').getPublicUrl(key).data.publicUrl;
+            }
             const pr = document.getElementById('apPrice').value.trim(), sq = document.getElementById('apStock').value.trim();
-            await sb.from('products').insert({ tab: document.getElementById('apTab').value, category_slug: document.getElementById('apSub').value.trim(), name_en: document.getElementById('apName').value.trim(), price: pr === '' ? null : Number(pr), stock_qty: sq === '' ? null : Number(sq), image_url: imgUrl });
-            toast('Added!'); switchAdminTab('products'); loadStore();
+            const { error: ie } = await sb.from('products').insert({
+              tab: document.getElementById('apTab').value,
+              category_slug: document.getElementById('apSub').value.trim(),
+              name_en: document.getElementById('apName').value.trim(),
+              price: pr === '' ? null : Number(pr),
+              stock_qty: sq === '' ? null : Number(sq),
+              image_url: imgUrl,
+            });
+            if (ie) toast(ie.message); else { toast('Added!'); switchAdminTab('products'); loadStore(); }
           });
-          document.querySelectorAll('[data-pdel]').forEach(b => b.addEventListener('click', async () => { await sb.from('products').delete().eq('id', b.dataset.pdel); switchAdminTab('products'); loadStore(); }));
+
+          document.querySelectorAll('[data-pup]').forEach(inp => inp.addEventListener('change', async () => {
+            const file = inp.files[0];
+            if (!file) return;
+            const pid = inp.dataset.pup;
+            toast('Uploading photo...');
+            const key = `${pid}_${Date.now()}.${(file.name.split('.').pop() || 'jpg').replace(/[^\w]/g, '')}`;
+            const { error: ue } = await sb.storage.from('product-images').upload(key, file, { upsert: true });
+            if (ue) { toast('Upload failed: ' + ue.message); return; }
+            const pubUrl = sb.storage.from('product-images').getPublicUrl(key).data.publicUrl;
+            const { error: upe } = await sb.from('products').update({ image_url: pubUrl }).eq('id', pid);
+            if (upe) toast(upe.message); else { toast('Photo saved!'); switchAdminTab('products'); loadStore(); }
+          }));
+
+          document.querySelectorAll('[data-purl]').forEach(b => b.addEventListener('click', () => {
+            const wrap = document.querySelector(`[data-purl-wrap="${b.dataset.purl}"]`);
+            if (wrap) { wrap.classList.toggle('hidden'); wrap.classList.toggle('flex'); }
+          }));
+
+          document.querySelectorAll('[data-psave-url]').forEach(b => b.addEventListener('click', async () => {
+            const pid = b.dataset.psaveUrl;
+            const inp = document.querySelector(`[data-purl-in="${pid}"]`);
+            const raw = inp ? inp.value.trim() : '';
+            const clean = raw === '' ? '' : safeUrl(raw);
+            if (raw !== '' && !clean) { toast('Use a valid https:// image link'); return; }
+            const { error } = await sb.from('products').update({ image_url: clean }).eq('id', pid);
+            if (error) toast(error.message); else { toast('Image link saved!'); switchAdminTab('products'); loadStore(); }
+          }));
+
+          document.querySelectorAll('[data-ptog]').forEach(b => b.addEventListener('click', async () => {
+            const next = b.dataset.pavail !== '1';
+            const { error } = await sb.from('products').update({ available: next }).eq('id', b.dataset.ptog);
+            if (error) toast(error.message); else { toast(next ? 'Set to In Stock' : 'Marked Hidden'); switchAdminTab('products'); loadStore(); }
+          }));
+
+          document.querySelectorAll('[data-psave-price]').forEach(b => b.addEventListener('click', async () => {
+            const pid = b.dataset.psavePrice;
+            const inp = document.querySelector(`[data-pprice-in="${pid}"]`);
+            const raw = inp ? inp.value.trim() : '';
+            const val = raw === '' ? null : Number(raw);
+            if (val !== null && (Number.isNaN(val) || val < 0)) { toast('Invalid price'); return; }
+            const { error } = await sb.from('products').update({ price: val }).eq('id', pid);
+            if (error) toast(error.message); else { toast('Price updated!'); switchAdminTab('products'); loadStore(); }
+          }));
+
+          document.querySelectorAll('[data-pdel]').forEach(b => b.addEventListener('click', async () => {
+            const { error } = await sb.from('products').delete().eq('id', b.dataset.pdel);
+            if (error) toast(error.message); else { switchAdminTab('products'); loadStore(); }
+          }));
         }
+
         if (tab === 'settings') {
           const s = state.settings;
           document.getElementById('atabSettings').innerHTML = `<form id="sForm" class="bg-white p-3 rounded-xl border grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -479,7 +632,115 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LVn9pWNrLXdG2ApubIY5ug_LngQpPxB';
             if (error) toast(error.message); else { toast('Saved!'); loadStore(); }
           });
         }
+
+        if (tab === 'team') {
+          const isSuper = state.role === 'super_admin';
+          const [{ data: members }, { data: invites }] = await Promise.all([
+            sb.from('user_roles').select('*').order('created_at', { ascending: true }),
+            sb.from('staff_invites').select('*').order('created_at', { ascending: false }),
+          ]);
+          const invRoleOpts = isSuper
+            ? `<option value="owner">Owner (Store Admin)</option><option value="manager">Manager (Products & Orders)</option><option value="staff">Staff (Orders Only)</option>`
+            : `<option value="staff">Staff (Orders Only)</option><option value="manager">Manager (Products & Orders)</option>`;
+          const badge = r => {
+            if (r === 'super_admin') return `<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold">SUPER ADMIN</span>`;
+            if (r === 'owner') return `<span class="px-2 py-0.5 rounded bg-amberbrand-soft text-espresso font-bold">OWNER</span>`;
+            return `<span class="px-2 py-0.5 rounded bg-cream-warm text-espresso/80 font-bold">${esc(r.toUpperCase())}</span>`;
+          };
+          const canManageMember = m => {
+            if (m.role === 'super_admin') return false;
+            if (isSuper) return true;
+            return m.role === 'manager' || m.role === 'staff';
+          };
+          const memberRoleOpts = r => isSuper
+            ? `<option value="owner" ${r==='owner'?'selected':''}>owner</option><option value="manager" ${r==='manager'?'selected':''}>manager</option><option value="staff" ${r==='staff'?'selected':''}>staff</option>`
+            : `<option value="manager" ${r==='manager'?'selected':''}>manager</option><option value="staff" ${r==='staff'?'selected':''}>staff</option>`;
+          document.getElementById('atabTeam').innerHTML = `
+            <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+              <h3 class="font-bold text-espresso">${isSuper ? 'Invite Owner / Manager / Staff' : 'Invite / Add Staff Member'}</h3>
+              <p class="text-espresso/65">Authorize an email below. They then tap <strong>Staff → Invited Owner / Staff? Activate Account</strong> on their phone to set their own password.</p>
+              <form id="invForm" class="flex flex-wrap gap-2 pt-1">
+                <input id="invName" placeholder="Full Name" class="px-2.5 py-1.5 border rounded flex-1 min-w-[130px]" required />
+                <input id="invEmail" type="email" placeholder="user@email.com" class="px-2.5 py-1.5 border rounded flex-1 min-w-[160px]" required />
+                <select id="invRole" class="px-2.5 py-1.5 border rounded">${invRoleOpts}</select>
+                <button class="px-3.5 py-1.5 rounded-lg bg-baltna text-white font-bold">+ Invite</button>
+              </form>
+            </div>
+            <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+              <h3 class="font-bold text-espresso">Active Team</h3>
+              ${(members || []).map(m => `<div class="flex flex-wrap justify-between items-center gap-2 py-1.5 border-b last:border-0">
+                <div><strong>${esc(m.full_name)}</strong> <span class="text-espresso/60">(${esc(m.email)})</span></div>
+                <div class="flex items-center gap-1.5">
+                  ${canManageMember(m) ? `
+                    <select data-mrole="${m.user_id}" class="px-2 py-1 border rounded text-xs">${memberRoleOpts(m.role)}</select>
+                    <button data-mdel="${m.user_id}" class="px-2 py-1 rounded bg-red-50 text-red-700 font-bold">Remove</button>` : badge(m.role)}
+                </div>
+              </div>`).join('')}
+            </div>
+            <div class="bg-white p-4 rounded-xl border space-y-2 text-xs">
+              <h3 class="font-bold text-espresso">Pending Invites</h3>
+              ${(invites || []).length === 0 ? '<p class="text-espresso/50">No pending invites.</p>' : (invites || []).map(iv => `<div class="flex justify-between items-center py-1 border-b last:border-0">
+                <span><strong>${esc(iv.full_name)}</strong> (${esc(iv.email)}) — ${esc(iv.role)}</span>
+                <button data-idel="${esc(iv.email)}" class="px-2 py-1 rounded bg-red-50 text-red-700 font-bold">Cancel</button>
+              </div>`).join('')}
+            </div>`;
+          document.getElementById('invForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const { error } = await sb.from('staff_invites').upsert({
+              email: document.getElementById('invEmail').value.trim().toLowerCase(),
+              full_name: document.getElementById('invName').value.trim(),
+              role: document.getElementById('invRole').value,
+            });
+            if (error) toast(error.message); else { toast('Invite saved!'); switchAdminTab('team'); }
+          });
+          document.querySelectorAll('[data-mrole]').forEach(sel => sel.addEventListener('change', async () => {
+            const { error } = await sb.from('user_roles').update({ role: sel.value }).eq('user_id', sel.dataset.mrole);
+            toast(error ? error.message : 'Role updated!');
+          }));
+          document.querySelectorAll('[data-mdel]').forEach(b => b.addEventListener('click', async () => {
+            const { error } = await sb.from('user_roles').delete().eq('user_id', b.dataset.mdel);
+            if (error) toast(error.message); else { toast('Removed.'); switchAdminTab('team'); }
+          }));
+          document.querySelectorAll('[data-idel]').forEach(b => b.addEventListener('click', async () => {
+            const { error } = await sb.from('staff_invites').delete().eq('email', b.dataset.idel);
+            if (error) toast(error.message); else { toast('Invite cancelled.'); switchAdminTab('team'); }
+          }));
+        }
+
+        if (tab === 'account') {
+          document.getElementById('atabAccount').innerHTML = `
+            <div class="bg-white p-4 rounded-xl border space-y-3 text-xs max-w-md">
+              <h3 class="font-bold text-espresso text-sm">Change / Reset My Password</h3>
+              <form id="pwForm" class="space-y-2">
+                <input id="newPw" type="password" minlength="8" placeholder="New password (min 8 characters)" class="w-full px-3 py-2 border rounded-xl" required />
+                <button class="w-full py-2 rounded-xl bg-espresso text-white font-bold">Update Password</button>
+              </form>
+              <button type="button" id="sendResetEmailBtn" class="w-full py-2 rounded-xl bg-cream-warm text-espresso font-bold border">Send Password Reset Link to My Email</button>
+            </div>`;
+          document.getElementById('pwForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const { error } = await sb.auth.updateUser({ password: document.getElementById('newPw').value });
+            if (error) toast(error.message); else { toast('Password updated!'); document.getElementById('newPw').value = ''; }
+          });
+          document.getElementById('sendResetEmailBtn').addEventListener('click', async () => {
+            const { error } = await sb.auth.resetPasswordForEmail(state.userEmail, { redirectTo: window.location.origin });
+            if (error) toast(error.message); else toast('Reset link sent to your email!');
+          });
+        }
       }
+
+      sb.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'PASSWORD_RECOVERY' && session) {
+          const { data: role } = await sb.rpc('my_role');
+          if (role) {
+            state.role = role;
+            state.userEmail = session.user.email || '';
+            openAdmin();
+            switchAdminTab('account');
+            toast('Enter your new password below.');
+          }
+        }
+      });
 
       loadStore();
     })();
